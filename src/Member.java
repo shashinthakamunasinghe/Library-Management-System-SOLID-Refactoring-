@@ -1,4 +1,3 @@
-
 public class Member {
 
     private String id;
@@ -6,9 +5,8 @@ public class Member {
     private String email;
     private String memberType;
 
-    // Constructor
     public Member(String id, String name,
-                  String email, String memberType) {
+            String email, String memberType) {
 
         this.id = id;
         this.name = name;
@@ -16,31 +14,10 @@ public class Member {
         this.memberType = memberType;
     }
 
-    // Borrow Book
-    public void borrowBook(Book book) {
-    
-        if (book.isAvailable()) {
-            book.borrow();
-        } else {
-            System.out.println("Cannot borrow this book.");
-        }
-    }
     // Pay Fine
     public void payFine(double amount) {
 
         System.out.println(name + " paid Rs. " + amount);
-    }
-
-    // Send Email
-    public void sendEmail() {
-
-        System.out.println("Email sent to: " + email);
-    }
-
-    // Save Member
-    public void saveToDatabase() {
-
-        System.out.println("Member saved: " + name);
     }
 
     // Getters

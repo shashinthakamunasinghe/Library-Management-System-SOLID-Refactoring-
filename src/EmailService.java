@@ -1,7 +1,6 @@
 
 public class EmailService {
 
-    // Send Email
     public void sendEmail(String to, String message) {
 
         System.out.println("\nSending Email...");

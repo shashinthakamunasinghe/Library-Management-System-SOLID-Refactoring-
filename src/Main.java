@@ -1,109 +1,95 @@
-
 public class Main {
 
-    public static void main(String[] args) {
+        public static void main(String[] args) {
 
-        // Create Library Manager
-        LibraryManager library = new LibraryManager();
+                // Create Library Manager
+                LibraryManager library = new LibraryManager();
 
+                // Create Books
+                Book book1 = new Book(
+                                "B001",
+                                "The World",
+                                "Robert C. Martin");
 
-        // Create Books
-        Book book1 = new Book(
-            "B001",
-            "The World",
-            "Robert C. Martin"
-        );
+                Book book2 = new Book(
+                                "B002",
+                                "Coding is Fun",
+                                "James Gosling");
 
-        Book book2 = new Book(
-            "B002",
-            "Coding is Fun",
-            "James Gosling"
-        );
+                // Add Books
+                System.out.println("\n===== Add Books =====");
 
+                library.addBook(book1);
+                library.addBook(book2);
 
-        // Add Books
-        System.out.println("\n===== Add Books =====");
+                // Create Members
+                Member member1 = new Member(
+                                "M001",
+                                "Nimal",
+                                "nimal@gmail.com",
+                                "Student");
 
-        library.addBook(book1);
+                Member member2 = new Member(
+                                "M002",
+                                "Kamal",
+                                "kamal@gmail.com",
+                                "Staff");
 
-        library.addBook(book2);
+                // Register Members
+                System.out.println("\n===== Register Members =====");
 
+                library.registerMember(member1);
+                library.registerMember(member2);
 
-        // Create Members
-        Member member1 = new Member(
-            "M001",
-            "Nimal",
-            "nimal@gmail.com",
-            "Student"
-        );
+                // Borrow Book
+                System.out.println("\n===== Borrow Book =====");
 
-        Member member2 = new Member(
-            "M002",
-            "Kamal",
-            "kamal@gmail.com",
-            "Staff"
-        );
+                library.borrowBook("M001", "B001");
 
+                // Calculate Fine
+                System.out.println("\n===== Calculate Fine =====");
 
-        // Register Members
-        System.out.println("\n===== Register Members =====");
+                double fine = library.calculateFine("Student", 3);
 
-        library.registerMember(member1);
+                System.out.println("Fine Amount: Rs. " + fine);
 
-        library.registerMember(member2);
+                // Return Book
+                System.out.println("\n===== Return Book =====");
 
+                library.returnBook("L1");
 
-        // Borrow Book
-        System.out.println("\n===== Borrow Book =====");
+                // Display Book Details
+                System.out.println("\n===== Book Details =====");
 
-        library.borrowBook("M001", "B001");
+                book1.printDetails();
 
+                // Generate Monthly Report
+                System.out.println("\n===== Monthly Report =====");
 
-        // Calculate Fine
-        System.out.println("\n===== Calculate Fine =====");
+                library.generateReport();
 
-        double fine = library.calculateFine("Student", 3);
+                // Save Data
+                System.out.println("\n===== Database Operations =====");
 
-        System.out.println("Fine Amount: Rs. " + fine);
+                library.saveToDatabase();
 
+                // Create Notification
+                System.out.println("\n===== Notification =====");
 
-        // Return Book
-        System.out.println("\n===== Return Book =====");
+                Notification notification = new Notification(
+                                "N001",
+                                "Your book is due soon.",
+                                "Email");
 
-        library.returnBook("L1");
+                library.sendEmail(
+                                member1.getEmail(),
+                                notification.getMessage());
 
+                library.sendSMS(
+                                "0771234567",
+                                notification.getMessage());
 
-        // Display Book Details
-        System.out.println("\n===== Book Details =====");
-
-        book1.printDetails();
-
-
-        // Generate Monthly Report
-        library.generateMonthlyReport();
-
-
-        // Save Data to Database
-        System.out.println("\n===== Database Operations =====");
-
-        library.saveAllToDatabase();
-
-
-        // Create Notification
-        System.out.println("\n===== Notification =====");
-
-        Notification notification = new Notification(
-            "N001",
-            "Your book is due soon.",
-            "Email"
-        );
-
-        notification.sendEmail();
-
-        notification.sendSMS();
-
-
-        //System.out.println("\n===== Program Completed =====");
-        System.out.println("\n");
-    }
+                System.out.println("\n");
+                // System.out.println("\n===== Program Completed =====");
+        }
 }

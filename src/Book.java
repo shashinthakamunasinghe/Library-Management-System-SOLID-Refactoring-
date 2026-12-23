@@ -1,4 +1,3 @@
-
 public class Book {
 
     private String id;
@@ -6,7 +5,6 @@ public class Book {
     private String author;
     private boolean isAvailable;
 
-    // Constructor
     public Book(String id, String title, String author) {
 
         this.id = id;
@@ -21,7 +19,6 @@ public class Book {
         if (isAvailable) {
 
             isAvailable = false;
-
             System.out.println(title + " borrowed successfully.");
 
         } else {
@@ -34,14 +31,7 @@ public class Book {
     public void returnBook() {
 
         isAvailable = true;
-
         System.out.println(title + " returned successfully.");
-    }
-
-    // Save Book
-    public void saveToDatabase() {
-
-        System.out.println("Book saved: " + title);
     }
 
     // Print Book Details
