@@ -1,7 +1,5 @@
-
 import java.util.ArrayList;
 import java.util.List;
-import java.time.LocalDate;
 
 public class LibraryManager implements LibraryOperations {
 
@@ -9,171 +7,118 @@ public class LibraryManager implements LibraryOperations {
     private List<Member> members;
     private List<Loan> loans;
 
-    private MySQLDatabase database;
-    private EmailService emailService;
+    private BookService bookService;
+    private MemberService memberService;
+    private LoanService loanService;
+
+    private FineCalculator fineCalculator;
+    private NotificationService notificationService;
+
+    private ReportService reportService;
+    private LibraryDataStore dataStore;
 
     public LibraryManager() {
 
+        // Create Lists
         books = new ArrayList<>();
         members = new ArrayList<>();
         loans = new ArrayList<>();
 
-        database = new MySQLDatabase();
-        emailService = new EmailService();
+        // Create Services
+        bookService = new BookService(books);
+
+        memberService = new MemberService(members);
+
+        fineCalculator = new FineCalculator();
+
+        notificationService = new NotificationService();
+
+        loanService = new LoanService(
+                loans,
+                books,
+                members,
+                fineCalculator,
+                notificationService);
+
+        reportService = new ReportService(
+                books,
+                members,
+                loans);
+
+        dataStore = new LibraryDataStore();
     }
 
     // Add Book
+    @Override
     public void addBook(Book book) {
 
-        books.add(book);
-
-        System.out.println("Book added: " + book.getTitle());
+        bookService.addBook(book);
     }
 
     // Remove Book
     @Override
-    public void removeBook() {
+    public void removeBook(String bookId) {
 
-        if (!books.isEmpty()) {
-
-            Book book = books.remove(0);
-
-            System.out.println("Book removed: " + book.getTitle());
-
-        } else {
-
-            System.out.println("No books available.");
-        }
+        bookService.removeBook(bookId);
     }
 
     // Register Member
+    @Override
     public void registerMember(Member member) {
 
-        members.add(member);
-
-        System.out.println("Member registered: " + member.getName());
+        memberService.registerMember(member);
     }
 
     // Borrow Book
+    @Override
     public void borrowBook(String memberId, String bookId) {
 
-        Member selectedMember = null;
-        Book selectedBook = null;
-
-        for (Member member : members) {
-
-            if (member.getId().equals(memberId)) {
-                selectedMember = member;
-                break;
-            }
-        }
-
-        for (Book book : books) {
-
-            if (book.getId().equals(bookId)) {
-                selectedBook = book;
-                break;
-            }
-        }
-
-        if (selectedMember == null || selectedBook == null) {
-
-            System.out.println("Member or Book not found.");
-            return;
-        }
-
-        if (!selectedBook.isAvailable()) {
-
-            System.out.println("Book is not available.");
-            return;
-        }
-
-        selectedMember.borrowBook(selectedBook);
-
-        Loan loan = new Loan(
-            "L" + (loans.size() + 1),
-            selectedBook,
-            selectedMember
-        );
-
-        loans.add(loan);
-
-        emailService.sendEmail(
-            selectedMember.getEmail(),
-            "You borrowed: " + selectedBook.getTitle()
-        );
+        loanService.borrowBook(memberId, bookId);
     }
 
     // Return Book
+    @Override
     public void returnBook(String loanId) {
 
-        for (Loan loan : loans) {
-
-            if (loan.getId().equals(loanId)) {
-
-                loan.getBook().returnBook();
-
-                loan.setReturnDate(LocalDate.now());
-
-                double fine = loan.calculateFine();
-
-                if (fine > 0) {
-                    System.out.println("Fine: Rs. " + fine);
-                }
-
-                System.out.println("Loan returned: " + loanId);
-
-                return;
-            }
-        }
-
-        System.out.println("Loan not found.");
+        loanService.returnBook(loanId);
     }
 
     // Calculate Fine
-    public double calculateFine(String memberType, int daysLate) {
+    @Override
+    public double calculateFine(
+            String memberType, int daysLate) {
 
-        double finePerDay;
-
-        if (memberType.equalsIgnoreCase("Student")) {
-            finePerDay = 10.0;
-        }
-        else if (memberType.equalsIgnoreCase("Staff")) {
-            finePerDay = 5.0;
-        }
-        else {
-            finePerDay = 20.0;
-        }
-
-        return Math.max(0, daysLate) * finePerDay;
+        return fineCalculator.calculateFine(
+                memberType,
+                daysLate);
     }
 
-    // Send Notification
-    public void sendNotification(Member member, String message) {
+    // Send Email
+    @Override
+    public void sendEmail(String to, String message) {
 
-        emailService.sendEmail(member.getEmail(), message);
+        notificationService.sendEmail(to, message);
     }
 
-    // Save All Data
-    public void saveAllToDatabase() {
+    // Send SMS
+    @Override
+    public void sendSMS(String phone, String message) {
 
-        database.connect();
-
-        database.executeQuery("SAVE ALL BOOKS");
-        database.executeQuery("SAVE ALL MEMBERS");
-        database.executeQuery("SAVE ALL LOANS");
-
-        System.out.println("All library data saved.");
+        notificationService.sendSMS(phone, message);
     }
 
-    // Generate Monthly Report
-    public void generateMonthlyReport() {
+    // Generate Report
+    @Override
+    public void generateReport() {
 
-        System.out.println("\n===== Monthly Library Report =====");
+        reportService.generateMonthlyReport();
+    }
 
-        System.out.println("Total Books: " + books.size());
-        System.out.println("Total Members: " + members.size());
-        System.out.println("Total Loans: " + loans.size());
+    // Save Data
+    @Override
+    public void saveToDatabase() {
+
+        dataStore.saveAll(books, members, loans);
     }
 
     // Getters
@@ -187,52 +132,5 @@ public class LibraryManager implements LibraryOperations {
 
     public List<Loan> getLoans() {
         return loans;
-    }
-
-    // Interface Implementations
-
-    @Override
-    public void addBook() {
-        System.out.println("Add Book operation.");
-    }
-
-    @Override
-    public void registerMember() {
-        System.out.println("Register Member operation.");
-    }
-
-    @Override
-    public void borrowBook() {
-        System.out.println("Borrow Book operation.");
-    }
-
-    @Override
-    public void returnBook() {
-        System.out.println("Return Book operation.");
-    }
-
-    @Override
-    public void calculateFine() {
-        System.out.println("Fine Calculation operation.");
-    }
-
-    @Override
-    public void sendEmail() {
-        System.out.println("Email operation.");
-    }
-
-    @Override
-    public void sendSMS() {
-        System.out.println("SMS operation.");
-    }
-
-    @Override
-    public void generateReport() {
-        generateMonthlyReport();
-    }
-
-    @Override
-    public void saveToDatabase() {
-        saveAllToDatabase();
     }
 }
