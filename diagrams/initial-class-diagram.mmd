@@ -1,90 +1,99 @@
-%%{init: {'theme':'base','themeVariables':{
-  'background':'#000000','primaryColor':'#0b1b31','primaryTextColor':'#f3f6fb',
-  'primaryBorderColor':'#2563eb','lineColor':'#94a3b8',
-  'secondaryColor':'#0b1b31','tertiaryColor':'#0b1b31',
-  'fontFamily':'Arial'
-}}}%%
-
 classDiagram
 direction TB
-class LibraryManager {
- -List~Book~ books
- -List~Member~ members
- -List~Loan~ loans
- -MySQLDatabase database
- -EmailService emailService
- +addBook(Book)
- +registerMember(Member)
- +borrowBook(String,String)
- +returnBook(String)
- +calculateFine(String,int) double
- +sendNotification(Member,String)
- +saveAllToDatabase()
- +generateMonthlyReport()
-}
+
 class LibraryOperations {
- <<interface>>
- +addBook()
- +removeBook()
- +registerMember()
- +borrowBook()
- +returnBook()
- +calculateFine()
- +sendEmail()
- +sendSMS()
- +generateReport()
- +saveToDatabase()
+    <<interface>>
+    +addBook()
+    +removeBook()
+    +registerMember()
+    +borrowBook()
+    +returnBook()
+    +calculateFine()
+    +sendEmail()
+    +sendSMS()
+    +generateReport()
+    +saveToDatabase()
 }
-class MySQLDatabase {
- +connect()
- +executeQuery(String)
+
+class LibraryManager {
+    -books: List~Book~
+    -members: List~Member~
+    -loans: List~Loan~
+    -database: MySQLDatabase
+    -emailService: EmailService
+    +addBook(book: Book)
+    +registerMember(member: Member)
+    +borrowBook(memberId: String, bookId: String)
+    +returnBook(loanId: String)
+    +calculateFine(memberType: String, daysLate: int): double
+    +sendNotification(member: Member, message: String)
+    +saveAllToDatabase()
+    +generateMonthlyReport()
 }
-class Notification {
- -String id
- -String message
- -String type
- +sendEmail()
- +sendSMS()
-}
-class Loan {
- -String id
- -Date borrowDate
- -Date dueDate
- -Date returnDate
- -double fineAmount
- +calculateFine() double
- +sendOverdueNotification()
- +saveToDatabase()
-}
-class EmailService {
- +sendEmail(String,String)
-}
-class Member {
- -String id
- -String name
- -String email
- -String memberType
- +borrowBook(Book)
- +payFine(double)
- +sendEmail()
- +saveToDatabase()
-}
+
 class Book {
- -String id
- -String title
- -String author
- -boolean isAvailable
- +borrow()
- +returnBook()
- +saveToDatabase()
- +printDetails()
+    -id: String
+    -title: String
+    -author: String
+    -isAvailable: boolean
+    +borrow()
+    +returnBook()
+    +saveToDatabase()
+    +printDetails()
 }
+
+class Member {
+    -id: String
+    -name: String
+    -email: String
+    -memberType: String
+    +borrowBook(book: Book)
+    +payFine(amount: double)
+    +sendEmail()
+    +saveToDatabase()
+}
+
+class Loan {
+    -id: String
+    -borrowDate: Date
+    -dueDate: Date
+    -returnDate: Date
+    -fineAmount: double
+    +calculateFine(): double
+    +sendOverdueNotification()
+    +saveToDatabase()
+}
+
+class Notification {
+    -id: String
+    -message: String
+    -type: String
+    +sendEmail()
+    +sendSMS()
+}
+
+class MySQLDatabase {
+    +connect()
+    +executeQuery(query: String)
+}
+
+class EmailService {
+    +sendEmail(to: String, message: String)
+}
+
+%% Interface implementation (Realization)
 LibraryManager ..|> LibraryOperations
-LibraryManager ..> MySQLDatabase : uses
-LibraryManager ..> EmailService : uses
-LibraryManager ..> Notification : creates
+
+%% Aggregation relationships
 LibraryManager o-- "0..*" Book : manages
 LibraryManager o-- "0..*" Member : manages
 LibraryManager o-- "0..*" Loan : manages
-Loan --> Member : borrowed by
-Loan --> Book : relates to
+
+%% Associations
+Loan --> "1" Book : relates to
+Loan --> "1" Member : borrowed by
+
+%% Dependencies
+LibraryManager ..> MySQLDatabase : uses
+LibraryManager ..> EmailService : uses
+LibraryManager ..> Notification : creates
