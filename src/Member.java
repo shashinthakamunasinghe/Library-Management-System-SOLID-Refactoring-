@@ -1,3 +1,4 @@
+
 public class Member {
 
     private String id;
@@ -5,6 +6,7 @@ public class Member {
     private String email;
     private String memberType;
 
+    // Constructor
     public Member(String id, String name,
             String email, String memberType) {
 
@@ -16,7 +18,6 @@ public class Member {
 
     // Pay Fine
     public void payFine(double amount) {
-
         System.out.println(name + " paid Rs. " + amount);
     }
 
