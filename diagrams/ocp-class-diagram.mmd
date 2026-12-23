@@ -1,0 +1,201 @@
+classDiagram
+    direction TB
+
+    classDef changed fill:#FFFFFF,stroke:#FF0000,stroke-width:3px,color:#000000
+    classDef unchanged fill:#FFFFFF,stroke:#0000FF,stroke-width:2px,color:#000000
+
+    class LibraryManager:::unchanged {
+        -books List~Book~
+        -members List~Member~
+        -loans List~Loan~
+        -bookService BookService
+        -memberService MemberService
+        -loanService LoanService
+        -fineCalculator FineCalculator
+        -notificationService NotificationService
+        -reportService ReportService
+        -dataStore LibraryDataStore
+        +LibraryManager()
+        +addBook(Book) void
+        +removeBook(String) void
+        +registerMember(Member) void
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +calculateFine(String, int) double
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +generateReport() void
+        +saveToDatabase() void
+        +getBooks() List~Book~
+        +getMembers() List~Member~
+        +getLoans() List~Loan~
+    }
+
+    class LibraryOperations:::unchanged {
+        <<interface>>
+        +addBook(Book) void
+        +removeBook(String) void
+        +registerMember(Member) void
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +calculateFine(String, int) double
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +generateReport() void
+        +saveToDatabase() void
+    }
+
+    class BookService:::unchanged {
+        -books List~Book~
+        +addBook(Book) void
+        +removeBook(String) void
+        +getBooks() List~Book~
+    }
+
+    class MemberService:::unchanged {
+        -members List~Member~
+        +registerMember(Member) void
+        +getMembers() List~Member~
+    }
+
+    class LoanService:::unchanged {
+        -loans List~Loan~
+        -books List~Book~
+        -members List~Member~
+        -fineCalculator FineCalculator
+        -notificationService NotificationService
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +sendOverdueNotification(Loan) void
+        +getLoans() List~Loan~
+    }
+
+    class FineCalculator:::changed {
+        -finePolicies List~FinePolicy~
+        +FineCalculator(List~FinePolicy~)
+        +calculateFine(String, int) double
+    }
+
+    class FinePolicy:::changed {
+        <<interface>>
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class StudentFinePolicy:::changed {
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class StaffFinePolicy:::changed {
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class OtherFinePolicy:::changed {
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class NotificationService:::unchanged {
+        -emailService EmailService
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +sendNotification(Member, String) void
+    }
+
+    class ReportService:::unchanged {
+        -books List~Book~
+        -members List~Member~
+        -loans List~Loan~
+        +generateMonthlyReport() void
+    }
+
+    class LibraryDataStore:::unchanged {
+        -database MySQLDatabase
+        +saveAll(List~Book~, List~Member~, List~Loan~) void
+    }
+
+    class Book:::unchanged {
+        -id String
+        -title String
+        -author String
+        -isAvailable boolean
+        +borrow() void
+        +returnBook() void
+        +printDetails() void
+    }
+
+    class Member:::unchanged {
+        -id String
+        -name String
+        -email String
+        -memberType String
+        +payFine(double) void
+    }
+
+    class Loan:::unchanged {
+        -id String
+        -borrowDate LocalDate
+        -dueDate LocalDate
+        -returnDate LocalDate
+        -fineAmount double
+        -book Book
+        -member Member
+        +setReturnDate(LocalDate) void
+        +setFineAmount(double) void
+    }
+
+    class Notification:::unchanged {
+        -id String
+        -message String
+        -type String
+    }
+
+    class MySQLDatabase:::unchanged {
+        +connect() void
+        +executeQuery(String) void
+    }
+
+    class EmailService:::unchanged {
+        +sendEmail(String, String) void
+    }
+
+    LibraryOperations <|.. LibraryManager : implements
+
+    LibraryManager o-- "0..*" Book : manages
+    LibraryManager o-- "0..*" Member : manages
+    LibraryManager o-- "0..*" Loan : manages
+
+    LibraryManager --> BookService : delegates
+    LibraryManager --> MemberService : delegates
+    LibraryManager --> LoanService : delegates
+    LibraryManager --> FineCalculator : uses
+    LibraryManager --> NotificationService : uses
+    LibraryManager --> ReportService : uses
+    LibraryManager --> LibraryDataStore : uses
+
+    BookService --> "0..*" Book : manages
+    MemberService --> "0..*" Member : manages
+
+    LoanService --> "0..*" Loan : manages
+    LoanService --> "0..*" Book : accesses
+    LoanService --> "0..*" Member : accesses
+    LoanService --> FineCalculator : uses
+    LoanService --> NotificationService : uses
+
+    Loan "0..*" --> "1" Book : relates to
+    Loan "0..*" --> "1" Member : borrowed by
+
+    FineCalculator o-- "1..*" FinePolicy : has
+    FinePolicy <|.. StudentFinePolicy : implements
+    FinePolicy <|.. StaffFinePolicy : implements
+    FinePolicy <|.. OtherFinePolicy : implements
+
+    NotificationService --> EmailService : uses
+    NotificationService ..> Notification : creates
+    LibraryDataStore --> MySQLDatabase : uses
+
+    ReportService --> "0..*" Book : reads
+    ReportService --> "0..*" Member : reads
+    ReportService --> "0..*" Loan : reads
