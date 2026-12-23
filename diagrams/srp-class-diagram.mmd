@@ -1,0 +1,196 @@
+classDiagram
+    direction TB
+
+    class LibraryManager {
+        -books List~Book~
+        -members List~Member~
+        -loans List~Loan~
+        -bookService BookService
+        -memberService MemberService
+        -loanService LoanService
+        -fineCalculator FineCalculator
+        -notificationService NotificationService
+        -reportService ReportService
+        -dataStore LibraryDataStore
+        +LibraryManager()
+        +addBook(Book) void
+        +removeBook(String) void
+        +registerMember(Member) void
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +calculateFine(String, int) double
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +generateReport() void
+        +saveToDatabase() void
+        +getBooks() List~Book~
+        +getMembers() List~Member~
+        +getLoans() List~Loan~
+    }
+
+    class LibraryOperations {
+        <<interface>>
+        +addBook(Book) void
+        +removeBook(String) void
+        +registerMember(Member) void
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +calculateFine(String, int) double
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +generateReport() void
+        +saveToDatabase() void
+    }
+
+    class BookService {
+        -books List~Book~
+        +BookService(List~Book~)
+        +addBook(Book) void
+        +removeBook(String) void
+        +getBooks() List~Book~
+    }
+
+    class MemberService {
+        -members List~Member~
+        +MemberService(List~Member~)
+        +registerMember(Member) void
+        +getMembers() List~Member~
+    }
+
+    class LoanService {
+        -loans List~Loan~
+        -books List~Book~
+        -members List~Member~
+        -fineCalculator FineCalculator
+        -notificationService NotificationService
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +sendOverdueNotification(Loan) void
+        +getLoans() List~Loan~
+    }
+
+    class FineCalculator {
+        +calculateFine(String, int) double
+    }
+
+    class NotificationService {
+        -emailService EmailService
+        +NotificationService()
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +sendNotification(Member, String) void
+    }
+
+    class ReportService {
+        -books List~Book~
+        -members List~Member~
+        -loans List~Loan~
+        +generateMonthlyReport() void
+    }
+
+    class LibraryDataStore {
+        -database MySQLDatabase
+        +LibraryDataStore()
+        +saveAll(List~Book~, List~Member~, List~Loan~) void
+    }
+
+    class Book {
+        -id String
+        -title String
+        -author String
+        -isAvailable boolean
+        +Book(String, String, String)
+        +borrow() void
+        +returnBook() void
+        +printDetails() void
+        +getId() String
+        +getTitle() String
+        +getAuthor() String
+        +isAvailable() boolean
+    }
+
+    class Member {
+        -id String
+        -name String
+        -email String
+        -memberType String
+        +Member(String, String, String, String)
+        +payFine(double) void
+        +getId() String
+        +getName() String
+        +getEmail() String
+        +getMemberType() String
+    }
+
+    class Loan {
+        -id String
+        -borrowDate LocalDate
+        -dueDate LocalDate
+        -returnDate LocalDate
+        -fineAmount double
+        -book Book
+        -member Member
+        +Loan(String, Book, Member)
+        +getId() String
+        +getBook() Book
+        +getMember() Member
+        +getBorrowDate() LocalDate
+        +getDueDate() LocalDate
+        +getReturnDate() LocalDate
+        +getFineAmount() double
+        +setReturnDate(LocalDate) void
+        +setFineAmount(double) void
+    }
+
+    class Notification {
+        -id String
+        -message String
+        -type String
+        +Notification(String, String, String)
+        +getId() String
+        +getMessage() String
+        +getType() String
+    }
+
+    class EmailService {
+        +sendEmail(String, String) void
+    }
+
+    class MySQLDatabase {
+        +connect() void
+        +executeQuery(String) void
+    }
+
+    LibraryOperations <|.. LibraryManager : implements
+
+    LibraryManager --> BookService : delegates
+    LibraryManager --> MemberService : delegates
+    LibraryManager --> LoanService : delegates
+    LibraryManager --> FineCalculator : uses
+    LibraryManager --> NotificationService : uses
+    LibraryManager --> ReportService : uses
+    LibraryManager --> LibraryDataStore : uses
+
+    LibraryManager o-- "0..*" Book : manages
+    LibraryManager o-- "0..*" Member : manages
+    LibraryManager o-- "0..*" Loan : manages
+
+    BookService --> "0..*" Book : manages
+    MemberService --> "0..*" Member : manages
+
+    LoanService --> "0..*" Loan : manages
+    LoanService --> "0..*" Book : accesses
+    LoanService --> "0..*" Member : accesses
+    LoanService --> FineCalculator : uses
+    LoanService --> NotificationService : uses
+
+    Loan "0..*" --> "1" Book : relates to
+    Loan "0..*" --> "1" Member : borrowed by
+
+    NotificationService --> EmailService : uses
+    NotificationService --> Notification : creates
+    LibraryDataStore --> MySQLDatabase : uses
+
+    ReportService --> "0..*" Book : reads
+    ReportService --> "0..*" Member : reads
+    ReportService --> "0..*" Loan : reads
