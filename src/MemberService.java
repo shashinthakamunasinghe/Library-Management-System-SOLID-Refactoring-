@@ -1,15 +1,15 @@
+
 import java.util.List;
 
-public class MemberService {
+public class MemberService implements MemberOperations {
 
     private List<Member> members;
 
     public MemberService(List<Member> members) {
-
         this.members = members;
     }
 
-    // Register Member
+    @Override
     public void registerMember(Member member) {
 
         members.add(member);

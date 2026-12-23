@@ -1,6 +1,7 @@
+
 import java.util.List;
 
-public class ReportService {
+public class ReportService implements ReportOperations {
 
     private List<Book> books;
     private List<Member> members;
@@ -16,15 +17,19 @@ public class ReportService {
         this.loans = loans;
     }
 
-    // Generate Monthly Report
-    public void generateMonthlyReport() {
+    @Override
+    public void generateReport() {
+
+        System.out.println("\n===== Monthly Library Report =====");
 
         System.out.println("Total Books: " + books.size());
 
         System.out.println("Total Members: " + members.size());
 
         System.out.println("Total Loans: " + loans.size());
+    }
 
-        System.out.println("=================================");
+    public void generateMonthlyReport() {
+        generateReport();
     }
 }

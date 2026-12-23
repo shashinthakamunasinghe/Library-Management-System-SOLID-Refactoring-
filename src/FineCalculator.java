@@ -1,6 +1,7 @@
+
 import java.util.List;
 
-public class FineCalculator {
+public class FineCalculator implements FineOperations {
 
     private List<FinePolicy> finePolicies;
 
@@ -8,6 +9,7 @@ public class FineCalculator {
         this.finePolicies = finePolicies;
     }
 
+    @Override
     public double calculateFine(String memberType, int daysLate) {
 
         if (daysLate <= 0) {

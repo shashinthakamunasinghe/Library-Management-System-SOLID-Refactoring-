@@ -1,15 +1,15 @@
+
 import java.util.List;
 
-public class LibraryDataStore {
+public class LibraryDataStore implements DataOperations {
 
     private MySQLDatabase database;
 
     public LibraryDataStore() {
-
         database = new MySQLDatabase();
     }
 
-    // Save All Library Data
+    @Override
     public void saveAll(
             List<Book> books,
             List<Member> members,
