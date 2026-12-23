@@ -10,13 +10,13 @@ public class Main {
         // Create Books
         Book book1 = new Book(
             "B001",
-            "Clean Code",
+            "The World",
             "Robert C. Martin"
         );
 
         Book book2 = new Book(
             "B002",
-            "Java Programming",
+            "Coding is Fun",
             "James Gosling"
         );
 
@@ -103,6 +103,7 @@ public class Main {
         notification.sendSMS();
 
 
-        System.out.println("\n===== Program Completed =====");
+        //System.out.println("\n===== Program Completed =====");
+        System.out.println("\n");
     }
 }
