@@ -59,8 +59,6 @@ public class Main {
 
                 book1.printDetails();
 
-                System.out.println("\n===== Monthly Report =====");
-
                 library.generateReport();
 
                 System.out.println("\n===== Database Operations =====");

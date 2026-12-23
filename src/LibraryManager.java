@@ -3,7 +3,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class LibraryManager implements LibraryOperations {
+public class LibraryManager {
 
     private List<Book> books;
     private List<Member> members;
@@ -25,9 +25,10 @@ public class LibraryManager implements LibraryOperations {
         loans = new ArrayList<>();
 
         bookService = new BookService(books);
+
         memberService = new MemberService(members);
 
-        // OCP: Register different fine policies
+        // OCP: Register fine policies
         fineCalculator = new FineCalculator(
                 Arrays.asList(
                         new StudentFinePolicy(),
@@ -50,64 +51,62 @@ public class LibraryManager implements LibraryOperations {
         dataStore = new LibraryDataStore();
     }
 
-    // Add a book
-    @Override
+    // Book Operations
     public void addBook(Book book) {
         bookService.addBook(book);
     }
 
-    // Remove a book
-    @Override
     public void removeBook(String bookId) {
         bookService.removeBook(bookId);
     }
 
-    // Register a member
-    @Override
+    // Member Operations
     public void registerMember(Member member) {
         memberService.registerMember(member);
     }
 
-    // Borrow a book
-    @Override
+    // Loan Operations
     public void borrowBook(String memberId, String bookId) {
         loanService.borrowBook(memberId, bookId);
     }
 
-    // Return a book
-    @Override
     public void returnBook(String loanId) {
         loanService.returnBook(loanId);
     }
 
-    // Calculate fine
-    @Override
+    // Fine Operations
     public double calculateFine(String memberType, int daysLate) {
-        return fineCalculator.calculateFine(memberType, daysLate);
+
+        return fineCalculator.calculateFine(
+                memberType,
+                daysLate);
     }
 
-    // Send email
-    @Override
+    // Notification Operations
     public void sendEmail(String to, String message) {
         notificationService.sendEmail(to, message);
     }
 
-    // Send SMS
-    @Override
     public void sendSMS(String phone, String message) {
         notificationService.sendSMS(phone, message);
     }
 
-    // Generate report
-    @Override
+    // Report Operations
     public void generateReport() {
+        reportService.generateReport();
+    }
+
+    public void generateMonthlyReport() {
         reportService.generateMonthlyReport();
     }
 
-    // Save data to database
-    @Override
+    // Database Operations
     public void saveToDatabase() {
-        dataStore.saveAll(books, members, loans);
+
+        dataStore.saveAll(
+                books,
+                members,
+                loans);
     }
 
     // Getters

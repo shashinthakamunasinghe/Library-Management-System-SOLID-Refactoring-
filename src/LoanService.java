@@ -1,8 +1,9 @@
+
 import java.util.List;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-public class LoanService {
+public class LoanService implements LoanOperations {
 
     private List<Loan> loans;
     private List<Book> books;
@@ -21,12 +22,11 @@ public class LoanService {
         this.loans = loans;
         this.books = books;
         this.members = members;
-
         this.fineCalculator = fineCalculator;
         this.notificationService = notificationService;
     }
 
-    // Borrow Book
+    @Override
     public void borrowBook(String memberId, String bookId) {
 
         Member selectedMember = null;
@@ -35,7 +35,6 @@ public class LoanService {
         for (Member member : members) {
 
             if (member.getId().equals(memberId)) {
-
                 selectedMember = member;
                 break;
             }
@@ -44,7 +43,6 @@ public class LoanService {
         for (Book book : books) {
 
             if (book.getId().equals(bookId)) {
-
                 selectedBook = book;
                 break;
             }
@@ -71,17 +69,22 @@ public class LoanService {
 
         loans.add(loan);
 
-        notificationService.sendNotification(
-                selectedMember,
+        notificationService.sendEmail(
+                selectedMember.getEmail(),
                 "You borrowed: " + selectedBook.getTitle());
     }
 
-    // Return Book
+    @Override
     public void returnBook(String loanId) {
 
         for (Loan loan : loans) {
 
             if (loan.getId().equals(loanId)) {
+
+                if (loan.getReturnDate() != null) {
+                    System.out.println("Book already returned.");
+                    return;
+                }
 
                 loan.setReturnDate(LocalDate.now());
 
@@ -93,36 +96,19 @@ public class LoanService {
 
                 double fine = fineCalculator.calculateFine(
                         loan.getMember().getMemberType(),
-                        (int) daysLate);
+                        (int) Math.max(0, daysLate));
 
-                loan.setFineAmount(fine);
+                System.out.println("Loan returned: " + loanId);
 
                 if (fine > 0) {
-
                     System.out.println("Fine: Rs. " + fine);
                 }
-
-                System.out.println(
-                        "Loan returned: " + loanId);
 
                 return;
             }
         }
 
         System.out.println("Loan not found.");
-    }
-
-    // Send Overdue Notification
-    public void sendOverdueNotification(Loan loan) {
-
-        if (loan.getReturnDate() == null &&
-                LocalDate.now().isAfter(loan.getDueDate())) {
-
-            notificationService.sendNotification(
-                    loan.getMember(),
-                    "Your borrowed book is overdue: " +
-                            loan.getBook().getTitle());
-        }
     }
 
     public List<Loan> getLoans() {
