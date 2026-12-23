@@ -1,23 +1,27 @@
+import java.util.List;
+
 public class FineCalculator {
 
-    public double calculateFine(
-            String memberType, int daysLate) {
+    private List<FinePolicy> finePolicies;
 
-        double finePerDay;
+    public FineCalculator(List<FinePolicy> finePolicies) {
+        this.finePolicies = finePolicies;
+    }
 
-        if (memberType.equalsIgnoreCase("Student")) {
+    public double calculateFine(String memberType, int daysLate) {
 
-            finePerDay = 10.0;
-
-        } else if (memberType.equalsIgnoreCase("Staff")) {
-
-            finePerDay = 5.0;
-
-        } else {
-
-            finePerDay = 20.0;
+        if (daysLate <= 0) {
+            return 0;
         }
 
-        return Math.max(0, daysLate) * finePerDay;
+        for (FinePolicy policy : finePolicies) {
+
+            if (policy.supports(memberType)) {
+                return policy.calculateFine(daysLate);
+            }
+        }
+
+        throw new IllegalArgumentException(
+                "No fine policy found for member type: " + memberType);
     }
 }

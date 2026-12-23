@@ -1,4 +1,6 @@
+
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class LibraryManager implements LibraryOperations {
@@ -10,26 +12,26 @@ public class LibraryManager implements LibraryOperations {
     private BookService bookService;
     private MemberService memberService;
     private LoanService loanService;
-
     private FineCalculator fineCalculator;
     private NotificationService notificationService;
-
     private ReportService reportService;
     private LibraryDataStore dataStore;
 
+    // Constructor
     public LibraryManager() {
 
-        // Create Lists
         books = new ArrayList<>();
         members = new ArrayList<>();
         loans = new ArrayList<>();
 
-        // Create Services
         bookService = new BookService(books);
-
         memberService = new MemberService(members);
 
-        fineCalculator = new FineCalculator();
+        // OCP: Register different fine policies
+        fineCalculator = new FineCalculator(
+                Arrays.asList(
+                        new StudentFinePolicy(),
+                        new StaffFinePolicy()));
 
         notificationService = new NotificationService();
 
@@ -48,76 +50,63 @@ public class LibraryManager implements LibraryOperations {
         dataStore = new LibraryDataStore();
     }
 
-    // Add Book
+    // Add a book
     @Override
     public void addBook(Book book) {
-
         bookService.addBook(book);
     }
 
-    // Remove Book
+    // Remove a book
     @Override
     public void removeBook(String bookId) {
-
         bookService.removeBook(bookId);
     }
 
-    // Register Member
+    // Register a member
     @Override
     public void registerMember(Member member) {
-
         memberService.registerMember(member);
     }
 
-    // Borrow Book
+    // Borrow a book
     @Override
     public void borrowBook(String memberId, String bookId) {
-
         loanService.borrowBook(memberId, bookId);
     }
 
-    // Return Book
+    // Return a book
     @Override
     public void returnBook(String loanId) {
-
         loanService.returnBook(loanId);
     }
 
-    // Calculate Fine
+    // Calculate fine
     @Override
-    public double calculateFine(
-            String memberType, int daysLate) {
-
-        return fineCalculator.calculateFine(
-                memberType,
-                daysLate);
+    public double calculateFine(String memberType, int daysLate) {
+        return fineCalculator.calculateFine(memberType, daysLate);
     }
 
-    // Send Email
+    // Send email
     @Override
     public void sendEmail(String to, String message) {
-
         notificationService.sendEmail(to, message);
     }
 
     // Send SMS
     @Override
     public void sendSMS(String phone, String message) {
-
         notificationService.sendSMS(phone, message);
     }
 
-    // Generate Report
+    // Generate report
     @Override
     public void generateReport() {
-
         reportService.generateMonthlyReport();
     }
 
-    // Save Data
+    // Save data to database
     @Override
     public void saveToDatabase() {
-
         dataStore.saveAll(books, members, loans);
     }
 
