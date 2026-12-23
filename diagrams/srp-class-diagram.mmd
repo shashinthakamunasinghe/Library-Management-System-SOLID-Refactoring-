@@ -1,7 +1,10 @@
 classDiagram
     direction TB
 
-    class LibraryManager {
+    classDef changed fill:#FFFFFF,stroke:#FF0000,stroke-width:3px,color:#000000
+    classDef unchanged fill:#FFFFFF,stroke:#0000FF,stroke-width:2px,color:#000000
+
+    class LibraryManager:::changed {
         -books List~Book~
         -members List~Member~
         -loans List~Loan~
@@ -28,7 +31,7 @@ classDiagram
         +getLoans() List~Loan~
     }
 
-    class LibraryOperations {
+    class LibraryOperations:::unchanged {
         <<interface>>
         +addBook(Book) void
         +removeBook(String) void
@@ -42,7 +45,7 @@ classDiagram
         +saveToDatabase() void
     }
 
-    class BookService {
+    class BookService:::changed {
         -books List~Book~
         +BookService(List~Book~)
         +addBook(Book) void
@@ -50,14 +53,14 @@ classDiagram
         +getBooks() List~Book~
     }
 
-    class MemberService {
+    class MemberService:::changed {
         -members List~Member~
         +MemberService(List~Member~)
         +registerMember(Member) void
         +getMembers() List~Member~
     }
 
-    class LoanService {
+    class LoanService:::changed {
         -loans List~Loan~
         -books List~Book~
         -members List~Member~
@@ -69,11 +72,11 @@ classDiagram
         +getLoans() List~Loan~
     }
 
-    class FineCalculator {
+    class FineCalculator:::changed {
         +calculateFine(String, int) double
     }
 
-    class NotificationService {
+    class NotificationService:::changed {
         -emailService EmailService
         +NotificationService()
         +sendEmail(String, String) void
@@ -81,20 +84,20 @@ classDiagram
         +sendNotification(Member, String) void
     }
 
-    class ReportService {
+    class ReportService:::changed {
         -books List~Book~
         -members List~Member~
         -loans List~Loan~
         +generateMonthlyReport() void
     }
 
-    class LibraryDataStore {
+    class LibraryDataStore:::changed {
         -database MySQLDatabase
         +LibraryDataStore()
         +saveAll(List~Book~, List~Member~, List~Loan~) void
     }
 
-    class Book {
+    class Book:::changed {
         -id String
         -title String
         -author String
@@ -109,7 +112,7 @@ classDiagram
         +isAvailable() boolean
     }
 
-    class Member {
+    class Member:::changed {
         -id String
         -name String
         -email String
@@ -122,7 +125,7 @@ classDiagram
         +getMemberType() String
     }
 
-    class Loan {
+    class Loan:::changed {
         -id String
         -borrowDate LocalDate
         -dueDate LocalDate
@@ -142,7 +145,7 @@ classDiagram
         +setFineAmount(double) void
     }
 
-    class Notification {
+    class Notification:::changed {
         -id String
         -message String
         -type String
@@ -152,16 +155,20 @@ classDiagram
         +getType() String
     }
 
-    class EmailService {
-        +sendEmail(String, String) void
-    }
-
-    class MySQLDatabase {
+    class MySQLDatabase:::unchanged {
         +connect() void
         +executeQuery(String) void
     }
 
+    class EmailService:::unchanged {
+        +sendEmail(String, String) void
+    }
+
     LibraryOperations <|.. LibraryManager : implements
+
+    LibraryManager o-- "0..*" Book : manages
+    LibraryManager o-- "0..*" Member : manages
+    LibraryManager o-- "0..*" Loan : manages
 
     LibraryManager --> BookService : delegates
     LibraryManager --> MemberService : delegates
@@ -170,10 +177,6 @@ classDiagram
     LibraryManager --> NotificationService : uses
     LibraryManager --> ReportService : uses
     LibraryManager --> LibraryDataStore : uses
-
-    LibraryManager o-- "0..*" Book : manages
-    LibraryManager o-- "0..*" Member : manages
-    LibraryManager o-- "0..*" Loan : manages
 
     BookService --> "0..*" Book : manages
     MemberService --> "0..*" Member : manages
@@ -188,7 +191,7 @@ classDiagram
     Loan "0..*" --> "1" Member : borrowed by
 
     NotificationService --> EmailService : uses
-    NotificationService --> Notification : creates
+    NotificationService ..> Notification : creates
     LibraryDataStore --> MySQLDatabase : uses
 
     ReportService --> "0..*" Book : reads
