@@ -8,15 +8,15 @@ public class LoanService implements LoanOperations {
     private List<Book> books;
     private List<Member> members;
 
-    private FineCalculator fineCalculator;
-    private NotificationService notificationService;
+    private FineOperations fineCalculator;
+    private NotificationOperations notificationService;
 
     public LoanService(
             List<Loan> loans,
             List<Book> books,
             List<Member> members,
-            FineCalculator fineCalculator,
-            NotificationService notificationService) {
+            FineOperations fineCalculator,
+            NotificationOperations notificationService) {
         this.loans = loans;
         this.books = books;
         this.members = members;
@@ -44,13 +44,8 @@ public class LoanService implements LoanOperations {
             }
         }
 
-        if (selectedBook == null) {
-            System.out.println("Book not found.");
-            return;
-        }
-
-        if (selectedMember == null) {
-            System.out.println("Member not found.");
+        if (selectedBook == null || selectedMember == null) {
+            System.out.println("Member or Book not found.");
             return;
         }
 
@@ -80,8 +75,8 @@ public class LoanService implements LoanOperations {
 
         loans.add(loan);
 
-        notificationService.sendNotification(
-                selectedMember,
+        notificationService.sendEmail(
+                selectedMember.getEmail(),
                 "You borrowed: " + selectedBook.getTitle());
     }
 
@@ -98,8 +93,8 @@ public class LoanService implements LoanOperations {
                 }
 
                 LocalDate returnDate = LocalDate.now();
-                loan.setReturnDate(returnDate);
 
+                loan.setReturnDate(returnDate);
                 loan.getBook().returnBook();
 
                 long daysLate = ChronoUnit.DAYS.between(
@@ -107,14 +102,17 @@ public class LoanService implements LoanOperations {
                         returnDate);
 
                 if (daysLate > 0) {
+
                     double fine = fineCalculator.calculateFine(
                             loan.getMember().getMemberType(),
                             (int) daysLate);
 
                     loan.setFineAmount(fine);
                     loan.getMember().payFine(fine);
+
                 } else {
-                    System.out.println("No fine. Book returned on time.");
+                    System.out.println(
+                            "No fine. Book returned on time.");
                 }
 
                 System.out.println("Loan returned: " + loanId);
@@ -126,8 +124,9 @@ public class LoanService implements LoanOperations {
     }
 
     public void sendOverdueNotification(Loan loan) {
-        notificationService.sendNotification(
-                loan.getMember(),
+
+        notificationService.sendEmail(
+                loan.getMember().getEmail(),
                 "Your book is overdue: " + loan.getBook().getTitle());
     }
 

@@ -2,10 +2,10 @@ import java.util.List;
 
 public class LibraryDataStore implements DataOperations {
 
-    private MySQLDatabase database;
+    private DatabaseOperations database;
 
-    public LibraryDataStore() {
-        this.database = new MySQLDatabase();
+    public LibraryDataStore(DatabaseOperations database) {
+        this.database = database;
     }
 
     @Override
