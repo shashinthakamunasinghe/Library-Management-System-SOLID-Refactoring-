@@ -1,4 +1,3 @@
-
 import java.util.List;
 
 public class FineCalculator implements FineOperations {
@@ -13,11 +12,10 @@ public class FineCalculator implements FineOperations {
     public double calculateFine(String memberType, int daysLate) {
 
         if (daysLate <= 0) {
-            return 0;
+            return 0.0;
         }
 
         for (FinePolicy policy : finePolicies) {
-
             if (policy.supports(memberType)) {
                 return policy.calculateFine(daysLate);
             }

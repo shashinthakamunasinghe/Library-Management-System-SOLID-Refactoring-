@@ -1,4 +1,3 @@
-
 import java.util.List;
 
 public class MemberService implements MemberOperations {
@@ -11,11 +10,8 @@ public class MemberService implements MemberOperations {
 
     @Override
     public void registerMember(Member member) {
-
         members.add(member);
-
-        System.out.println(
-                "Member registered: " + member.getName());
+        System.out.println("Member registered: " + member.getName());
     }
 
     public List<Member> getMembers() {

@@ -1,4 +1,3 @@
-
 import java.util.List;
 
 public class BookService implements BookOperations {
@@ -11,29 +10,20 @@ public class BookService implements BookOperations {
 
     @Override
     public void addBook(Book book) {
-
         books.add(book);
-
         System.out.println("Book added: " + book.getTitle());
     }
 
     @Override
     public void removeBook(String bookId) {
+        boolean removed = books.removeIf(
+                book -> book.getId().equals(bookId));
 
-        for (Book book : books) {
-
-            if (book.getId().equals(bookId)) {
-
-                books.remove(book);
-
-                System.out.println(
-                        "Book removed: " + book.getTitle());
-
-                return;
-            }
+        if (removed) {
+            System.out.println("Book removed successfully.");
+        } else {
+            System.out.println("Book not found.");
         }
-
-        System.out.println("Book not found.");
     }
 
     public List<Book> getBooks() {
