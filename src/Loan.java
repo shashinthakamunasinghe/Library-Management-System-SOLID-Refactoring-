@@ -1,32 +1,25 @@
 import java.time.LocalDate;
 
 public class Loan {
-
     private String id;
-
     private LocalDate borrowDate;
     private LocalDate dueDate;
     private LocalDate returnDate;
-
     private double fineAmount;
-
     private Book book;
     private Member member;
 
     public Loan(String id, Book book, Member member) {
-
         this.id = id;
         this.book = book;
         this.member = member;
 
         this.borrowDate = LocalDate.now();
-        this.dueDate = borrowDate.plusDays(14);
-
+        this.dueDate = borrowDate.plusDays(member.getLoanDurationDays());
         this.returnDate = null;
         this.fineAmount = 0.0;
     }
 
-    // Getters
     public String getId() {
         return id;
     }
@@ -55,7 +48,6 @@ public class Loan {
         return fineAmount;
     }
 
-    // Setters
     public void setReturnDate(LocalDate returnDate) {
         this.returnDate = returnDate;
     }

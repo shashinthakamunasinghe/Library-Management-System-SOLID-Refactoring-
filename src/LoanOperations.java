@@ -1,7 +1,5 @@
-
 public interface LoanOperations {
-
-    void borrowBook(String memberId, String bookId);
+    void borrowBook(String bookId, String memberId);
 
     void returnBook(String loanId);
 }

@@ -92,11 +92,6 @@ classDiagram
         +calculateFine(int) double
     }
 
-    class OtherFinePolicy:::changed {
-        +supports(String) boolean
-        +calculateFine(int) double
-    }
-
     class NotificationService:::unchanged {
         -emailService EmailService
         +sendEmail(String, String) void
@@ -190,7 +185,6 @@ classDiagram
     FineCalculator o-- "1..*" FinePolicy : has
     FinePolicy <|.. StudentFinePolicy : implements
     FinePolicy <|.. StaffFinePolicy : implements
-    FinePolicy <|.. OtherFinePolicy : implements
 
     NotificationService --> EmailService : uses
     NotificationService ..> Notification : creates
