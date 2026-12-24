@@ -1,0 +1,289 @@
+classDiagram
+    direction TB
+
+    classDef manager fill:#E1D5E7,stroke:#9673A6,stroke-width:3px,color:#000000
+    classDef interface fill:#FFF2CC,stroke:#D6B656,stroke-width:2px,color:#000000
+    classDef service fill:#D5E8D4,stroke:#82B366,stroke-width:2px,color:#000000
+    classDef entity fill:#DAEEF3,stroke:#6C8EBF,stroke-width:2px,color:#000000
+    classDef policy fill:#F8CECC,stroke:#B85450,stroke-width:2px,color:#000000
+    classDef external fill:#FFE6CC,stroke:#D79B00,stroke-width:2px,color:#000000
+
+    class LibraryManager:::manager {
+        -books List~Book~
+        -members List~Member~
+        -loans List~Loan~
+        -bookService BookOperations
+        -memberService MemberOperations
+        -loanService LoanOperations
+        -fineCalculator FineOperations
+        -notificationService NotificationOperations
+        -reportService ReportOperations
+        -dataStore DataOperations
+        +LibraryManager(List~Book~, List~Member~, List~Loan~, BookOperations, MemberOperations, LoanOperations, FineOperations, NotificationOperations, ReportOperations, DataOperations)
+        +addBook(Book) void
+        +removeBook(String) void
+        +registerMember(Member) void
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +calculateFine(String, int) double
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +generateReport() void
+        +saveToDatabase() void
+        +getBooks() List~Book~
+        +getMembers() List~Member~
+        +getLoans() List~Loan~
+    }
+
+    class BookOperations:::interface {
+        <<interface>>
+        +addBook(Book) void
+        +removeBook(String) void
+    }
+
+    class MemberOperations:::interface {
+        <<interface>>
+        +registerMember(Member) void
+    }
+
+    class LoanOperations:::interface {
+        <<interface>>
+        +borrowBook(String, String) void
+        +returnBook(String) void
+    }
+
+    class FineOperations:::interface {
+        <<interface>>
+        +calculateFine(String, int) double
+    }
+
+    class NotificationOperations:::interface {
+        <<interface>>
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+    }
+
+    class ReportOperations:::interface {
+        <<interface>>
+        +generateReport() void
+    }
+
+    class DataOperations:::interface {
+        <<interface>>
+        +saveAll(List~Book~, List~Member~, List~Loan~) void
+    }
+
+    class DatabaseOperations:::interface {
+        <<interface>>
+        +connect() void
+        +executeQuery(String) void
+    }
+
+    class EmailOperations:::interface {
+        <<interface>>
+        +sendEmail(String, String) void
+    }
+
+    class FinePolicy:::interface {
+        <<interface>>
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class BookService:::service {
+        -books List~Book~
+        +BookService(List~Book~)
+        +addBook(Book) void
+        +removeBook(String) void
+        +getBooks() List~Book~
+    }
+
+    class MemberService:::service {
+        -members List~Member~
+        +MemberService(List~Member~)
+        +registerMember(Member) void
+        +getMembers() List~Member~
+    }
+
+    class LoanService:::service {
+        -loans List~Loan~
+        -books List~Book~
+        -members List~Member~
+        -fineCalculator FineOperations
+        -notificationService NotificationOperations
+        +LoanService(List~Loan~, List~Book~, List~Member~, FineOperations, NotificationOperations)
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +sendOverdueNotification(Loan) void
+        +getLoans() List~Loan~
+    }
+
+    class FineCalculator:::service {
+        -finePolicies List~FinePolicy~
+        +FineCalculator(List~FinePolicy~)
+        +calculateFine(String, int) double
+    }
+
+    class NotificationService:::service {
+        -emailService EmailOperations
+        +NotificationService(EmailOperations)
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +sendNotification(Member, String) void
+    }
+
+    class ReportService:::service {
+        -books List~Book~
+        -members List~Member~
+        -loans List~Loan~
+        +ReportService(List~Book~, List~Member~, List~Loan~)
+        +generateReport() void
+    }
+
+    class LibraryDataStore:::service {
+        -database DatabaseOperations
+        +LibraryDataStore(DatabaseOperations)
+        +saveAll(List~Book~, List~Member~, List~Loan~) void
+    }
+
+    class Book:::entity {
+        -id String
+        -title String
+        -author String
+        -isAvailable boolean
+        +Book(String, String, String)
+        +borrow() void
+        +returnBook() void
+        +printDetails() void
+        +getId() String
+        +getTitle() String
+        +getAuthor() String
+        +isAvailable() boolean
+    }
+
+    class Member:::entity {
+        <<abstract>>
+        -id String
+        -name String
+        -email String
+        +Member(String, String, String)
+        +getMemberType() String*
+        +getMaxBorrowLimit() int*
+        +getLoanDurationDays() int*
+        +payFine(double) void
+        +getId() String
+        +getName() String
+        +getEmail() String
+    }
+
+    class StudentMember:::entity {
+        +StudentMember(String, String, String)
+        +getMemberType() String
+        +getMaxBorrowLimit() int
+        +getLoanDurationDays() int
+    }
+
+    class StaffMember:::entity {
+        +StaffMember(String, String, String)
+        +getMemberType() String
+        +getMaxBorrowLimit() int
+        +getLoanDurationDays() int
+    }
+
+    class Loan:::entity {
+        -id String
+        -borrowDate LocalDate
+        -dueDate LocalDate
+        -returnDate LocalDate
+        -fineAmount double
+        -book Book
+        -member Member
+        +Loan(String, Book, Member)
+        +getId() String
+        +getBook() Book
+        +getMember() Member
+        +getBorrowDate() LocalDate
+        +getDueDate() LocalDate
+        +getReturnDate() LocalDate
+        +getFineAmount() double
+        +setReturnDate(LocalDate) void
+        +setFineAmount(double) void
+    }
+
+    class Notification:::entity {
+        -id String
+        -message String
+        -type String
+        +Notification(String, String, String)
+        +getId() String
+        +getMessage() String
+        +getType() String
+    }
+
+    class StudentFinePolicy:::policy {
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class StaffFinePolicy:::policy {
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class MySQLDatabase:::external {
+        +connect() void
+        +executeQuery(String) void
+    }
+
+    class EmailService:::external {
+        +sendEmail(String, String) void
+    }
+
+    BookOperations <|.. BookService : implements
+    MemberOperations <|.. MemberService : implements
+    LoanOperations <|.. LoanService : implements
+    FineOperations <|.. FineCalculator : implements
+    NotificationOperations <|.. NotificationService : implements
+    ReportOperations <|.. ReportService : implements
+    DataOperations <|.. LibraryDataStore : implements
+    DatabaseOperations <|.. MySQLDatabase : implements
+    EmailOperations <|.. EmailService : implements
+    FinePolicy <|.. StudentFinePolicy : implements
+    FinePolicy <|.. StaffFinePolicy : implements
+
+    LibraryManager o-- "0..*" Book : manages
+    LibraryManager o-- "0..*" Member : manages
+    LibraryManager o-- "0..*" Loan : manages
+
+    LibraryManager --> BookOperations : depends on
+    LibraryManager --> MemberOperations : depends on
+    LibraryManager --> LoanOperations : depends on
+    LibraryManager --> FineOperations : depends on
+    LibraryManager --> NotificationOperations : depends on
+    LibraryManager --> ReportOperations : depends on
+    LibraryManager --> DataOperations : depends on
+
+    BookService --> "0..*" Book : manages
+    MemberService --> "0..*" Member : manages
+
+    LoanService --> "0..*" Loan : manages
+    LoanService --> "0..*" Book : accesses
+    LoanService --> "0..*" Member : accesses
+    LoanService --> FineOperations : depends on
+    LoanService --> NotificationOperations : depends on
+
+    Member <|-- StudentMember : extends
+    Member <|-- StaffMember : extends
+
+    Loan "0..*" --> "1" Book : relates to
+    Loan "0..*" --> "1" Member : borrowed by
+
+    FineCalculator o-- "1..*" FinePolicy : has
+
+    NotificationService --> EmailOperations : depends on
+    NotificationService ..> Notification : creates
+    LibraryDataStore --> DatabaseOperations : depends on
+
+    ReportService --> "0..*" Book : reads
+    ReportService --> "0..*" Member : reads
+    ReportService --> "0..*" Loan : reads
