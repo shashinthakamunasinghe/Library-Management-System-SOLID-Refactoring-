@@ -2,7 +2,21 @@
 public class StaffMember extends Member {
 
     public StaffMember(String id, String name, String email) {
+        super(id, name, email);
+    }
 
-        super(id, name, email, "Staff");
+    @Override
+    public String getMemberType() {
+        return "Staff";
+    }
+
+    @Override
+    public int getMaxBorrowLimit() {
+        return 5;
+    }
+
+    @Override
+    public int getLoanDurationDays() {
+        return 30;
     }
 }
