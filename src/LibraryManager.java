@@ -1,6 +1,4 @@
-
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class LibraryManager {
@@ -17,7 +15,6 @@ public class LibraryManager {
     private ReportService reportService;
     private LibraryDataStore dataStore;
 
-    // Constructor
     public LibraryManager() {
 
         books = new ArrayList<>();
@@ -28,9 +25,8 @@ public class LibraryManager {
 
         memberService = new MemberService(members);
 
-        // OCP: Register fine policies
         fineCalculator = new FineCalculator(
-                Arrays.asList(
+                List.of(
                         new StudentFinePolicy(),
                         new StaffFinePolicy()));
 
@@ -51,7 +47,6 @@ public class LibraryManager {
         dataStore = new LibraryDataStore();
     }
 
-    // Book Operations
     public void addBook(Book book) {
         bookService.addBook(book);
     }
@@ -60,56 +55,38 @@ public class LibraryManager {
         bookService.removeBook(bookId);
     }
 
-    // Member Operations
     public void registerMember(Member member) {
         memberService.registerMember(member);
     }
 
-    // Loan Operations
-    public void borrowBook(String memberId, String bookId) {
-        loanService.borrowBook(memberId, bookId);
+    public void borrowBook(String bookId, String memberId) {
+        loanService.borrowBook(bookId, memberId);
     }
 
     public void returnBook(String loanId) {
         loanService.returnBook(loanId);
     }
 
-    // Fine Operations
     public double calculateFine(String memberType, int daysLate) {
-
-        return fineCalculator.calculateFine(
-                memberType,
-                daysLate);
+        return fineCalculator.calculateFine(memberType, daysLate);
     }
 
-    // Notification Operations
     public void sendEmail(String to, String message) {
         notificationService.sendEmail(to, message);
     }
 
-    public void sendSMS(String phone, String message) {
-        notificationService.sendSMS(phone, message);
+    public void sendSMS(String phoneNumber, String message) {
+        notificationService.sendSMS(phoneNumber, message);
     }
 
-    // Report Operations
     public void generateReport() {
         reportService.generateReport();
     }
 
-    public void generateMonthlyReport() {
-        reportService.generateMonthlyReport();
-    }
-
-    // Database Operations
     public void saveToDatabase() {
-
-        dataStore.saveAll(
-                books,
-                members,
-                loans);
+        dataStore.saveAll(books, members, loans);
     }
 
-    // Getters
     public List<Book> getBooks() {
         return books;
     }

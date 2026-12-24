@@ -1,10 +1,11 @@
-
 public class Main {
 
         public static void main(String[] args) {
 
-                // Create Library Manager
                 LibraryManager library = new LibraryManager();
+
+                // Add Books
+                System.out.println("===== Add Books =====");
 
                 Book book1 = new Book(
                                 "B001",
@@ -16,86 +17,79 @@ public class Main {
                                 "Coding is Fun",
                                 "James Gosling");
 
-                // Add Books
-                System.out.println("\n===== Add Books =====");
-
                 library.addBook(book1);
                 library.addBook(book2);
-
-                StudentMember member1 = new StudentMember(
-                                "M001",
-                                "Nimal",
-                                "nimal@gmail.com");
-
-                StaffMember member2 = new StaffMember(
-                                "M002",
-                                "Kamal",
-                                "kamal@gmail.com");
 
                 // Register Members
                 System.out.println("\n===== Register Members =====");
 
-                library.registerMember(member1);
-                library.registerMember(member2);
+                Member student = new StudentMember(
+                                "M001",
+                                "Nimal",
+                                "nimal@gmail.com");
 
+                Member staff = new StaffMember(
+                                "M002",
+                                "Kamal",
+                                "kamal@gmail.com");
+
+                library.registerMember(student);
+                library.registerMember(staff);
+
+                // Borrow Book
                 System.out.println("\n===== Borrow Book =====");
 
-                library.borrowBook("M001", "B001");
+                library.borrowBook("B001", "M001");
 
+                // Calculate Fine
                 System.out.println("\n===== Calculate Fine =====");
 
                 double studentFine = library.calculateFine("Student", 3);
-
                 double staffFine = library.calculateFine("Staff", 3);
 
                 System.out.println("Student Fine: Rs. " + studentFine);
                 System.out.println("Staff Fine: Rs. " + staffFine);
 
+                // Return Book
                 System.out.println("\n===== Return Book =====");
 
-                library.returnBook("L1");
+                if (!library.getLoans().isEmpty()) {
+                        String loanId = library.getLoans().get(0).getId();
+                        library.returnBook(loanId);
+                }
 
+                // Book Details
                 System.out.println("\n===== Book Details =====");
 
-                book1.printDetails();
+                for (Book book : library.getBooks()) {
+                        book.printDetails();
+                        System.out.println();
+                }
 
                 library.generateReport();
 
+                // Database Operations
                 System.out.println("\n===== Database Operations =====");
 
                 library.saveToDatabase();
 
+                // Notifications
                 System.out.println("\n===== Notification =====");
 
-                Notification notification = new Notification(
-                                "N001",
-                                "Your book is due soon.",
-                                "Email");
-
                 library.sendEmail(
-                                member1.getEmail(),
-                                notification.getMessage());
+                                "nimal@gmail.com",
+                                "Your book is due soon.");
 
                 library.sendSMS(
                                 "0771234567",
-                                notification.getMessage());
+                                "Your book is due soon.");
 
-                System.out.println("\n===== PayFine (LSP) =====");
+                // LSP Demonstration
+                System.out.println("\n===== LSP Demonstration =====");
 
-                Member student = new StudentMember(
-                                "M004",
-                                "Saman",
-                                "saman@gmail.com");
+                student.payFine(30.0);
+                staff.payFine(15.0);
 
-                Member staff = new StaffMember(
-                                "M005",
-                                "Amal",
-                                "amal@gmail.com");
-
-                student.payFine(30);
-                staff.payFine(15);
-
-                System.out.println("\n");
-
+                System.out.println("\n===== Program Completed =====");
         }
 }

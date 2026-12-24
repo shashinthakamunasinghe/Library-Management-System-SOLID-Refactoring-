@@ -7,6 +7,6 @@ public class StudentFinePolicy implements FinePolicy {
 
     @Override
     public double calculateFine(int daysLate) {
-        return daysLate * 10;
+        return daysLate * 10.0;
     }
 }
