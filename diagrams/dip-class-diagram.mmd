@@ -1,0 +1,285 @@
+classDiagram
+    direction TB
+
+    classDef changed fill:#FFFFFF,stroke:#FF0000,stroke-width:3px,color:#000000
+    classDef unchanged fill:#FFFFFF,stroke:#0000FF,stroke-width:2px,color:#000000
+
+    class LibraryManager:::changed {
+        -books List~Book~
+        -members List~Member~
+        -loans List~Loan~
+        -bookService BookOperations
+        -memberService MemberOperations
+        -loanService LoanOperations
+        -fineCalculator FineOperations
+        -notificationService NotificationOperations
+        -reportService ReportOperations
+        -dataStore DataOperations
+        +LibraryManager(List~Book~, List~Member~, List~Loan~, BookOperations, MemberOperations, LoanOperations, FineOperations, NotificationOperations, ReportOperations, DataOperations)
+        +addBook(Book) void
+        +removeBook(String) void
+        +registerMember(Member) void
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +calculateFine(String, int) double
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +generateReport() void
+        +saveToDatabase() void
+        +getBooks() List~Book~
+        +getMembers() List~Member~
+        +getLoans() List~Loan~
+    }
+
+    class BookOperations:::unchanged {
+        <<interface>>
+        +addBook(Book) void
+        +removeBook(String) void
+    }
+
+    class MemberOperations:::unchanged {
+        <<interface>>
+        +registerMember(Member) void
+    }
+
+    class LoanOperations:::unchanged {
+        <<interface>>
+        +borrowBook(String, String) void
+        +returnBook(String) void
+    }
+
+    class FineOperations:::unchanged {
+        <<interface>>
+        +calculateFine(String, int) double
+    }
+
+    class NotificationOperations:::unchanged {
+        <<interface>>
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+    }
+
+    class ReportOperations:::unchanged {
+        <<interface>>
+        +generateReport() void
+    }
+
+    class DataOperations:::unchanged {
+        <<interface>>
+        +saveAll(List~Book~, List~Member~, List~Loan~) void
+    }
+
+    class DatabaseOperations:::changed {
+        <<interface>>
+        +connect() void
+        +executeQuery(String) void
+    }
+
+    class EmailOperations:::changed {
+        <<interface>>
+        +sendEmail(String, String) void
+    }
+
+    class BookService:::unchanged {
+        -books List~Book~
+        +BookService(List~Book~)
+        +addBook(Book) void
+        +removeBook(String) void
+        +getBooks() List~Book~
+    }
+
+    class MemberService:::unchanged {
+        -members List~Member~
+        +MemberService(List~Member~)
+        +registerMember(Member) void
+        +getMembers() List~Member~
+    }
+
+    class LoanService:::changed {
+        -loans List~Loan~
+        -books List~Book~
+        -members List~Member~
+        -fineCalculator FineOperations
+        -notificationService NotificationOperations
+        +LoanService(List~Loan~, List~Book~, List~Member~, FineOperations, NotificationOperations)
+        +borrowBook(String, String) void
+        +returnBook(String) void
+        +sendOverdueNotification(Loan) void
+        +getLoans() List~Loan~
+    }
+
+    class FineCalculator:::unchanged {
+        -finePolicies List~FinePolicy~
+        +FineCalculator(List~FinePolicy~)
+        +calculateFine(String, int) double
+    }
+
+    class NotificationService:::changed {
+        -emailService EmailOperations
+        +NotificationService(EmailOperations)
+        +sendEmail(String, String) void
+        +sendSMS(String, String) void
+        +sendNotification(Member, String) void
+    }
+
+    class ReportService:::unchanged {
+        -books List~Book~
+        -members List~Member~
+        -loans List~Loan~
+        +ReportService(List~Book~, List~Member~, List~Loan~)
+        +generateReport() void
+    }
+
+    class LibraryDataStore:::changed {
+        -database DatabaseOperations
+        +LibraryDataStore(DatabaseOperations)
+        +saveAll(List~Book~, List~Member~, List~Loan~) void
+    }
+
+    class Book:::unchanged {
+        -id String
+        -title String
+        -author String
+        -isAvailable boolean
+        +Book(String, String, String)
+        +borrow() void
+        +returnBook() void
+        +printDetails() void
+        +getId() String
+        +getTitle() String
+        +getAuthor() String
+        +isAvailable() boolean
+    }
+
+    class Member:::unchanged {
+        <<abstract>>
+        -id String
+        -name String
+        -email String
+        +Member(String, String, String)
+        +getMemberType() String*
+        +getMaxBorrowLimit() int*
+        +getLoanDurationDays() int*
+        +payFine(double) void
+        +getId() String
+        +getName() String
+        +getEmail() String
+    }
+
+    class StudentMember:::unchanged {
+        +StudentMember(String, String, String)
+        +getMemberType() String
+        +getMaxBorrowLimit() int
+        +getLoanDurationDays() int
+    }
+
+    class StaffMember:::unchanged {
+        +StaffMember(String, String, String)
+        +getMemberType() String
+        +getMaxBorrowLimit() int
+        +getLoanDurationDays() int
+    }
+
+    class Loan:::unchanged {
+        -id String
+        -borrowDate LocalDate
+        -dueDate LocalDate
+        -returnDate LocalDate
+        -fineAmount double
+        -book Book
+        -member Member
+        +Loan(String, Book, Member)
+        +getId() String
+        +getBook() Book
+        +getMember() Member
+        +getBorrowDate() LocalDate
+        +getDueDate() LocalDate
+        +getReturnDate() LocalDate
+        +getFineAmount() double
+        +setReturnDate(LocalDate) void
+        +setFineAmount(double) void
+    }
+
+    class Notification:::unchanged {
+        -id String
+        -message String
+        -type String
+        +Notification(String, String, String)
+        +getId() String
+        +getMessage() String
+        +getType() String
+    }
+
+    class FinePolicy:::unchanged {
+        <<interface>>
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class StudentFinePolicy:::unchanged {
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class StaffFinePolicy:::unchanged {
+        +supports(String) boolean
+        +calculateFine(int) double
+    }
+
+    class MySQLDatabase:::changed {
+        +connect() void
+        +executeQuery(String) void
+    }
+
+    class EmailService:::changed {
+        +sendEmail(String, String) void
+    }
+
+    BookOperations <|.. BookService : implements
+    MemberOperations <|.. MemberService : implements
+    LoanOperations <|.. LoanService : implements
+    FineOperations <|.. FineCalculator : implements
+    NotificationOperations <|.. NotificationService : implements
+    ReportOperations <|.. ReportService : implements
+    DataOperations <|.. LibraryDataStore : implements
+    DatabaseOperations <|.. MySQLDatabase : implements
+    EmailOperations <|.. EmailService : implements
+
+    LibraryManager o-- "0..*" Book : manages
+    LibraryManager o-- "0..*" Member : manages
+    LibraryManager o-- "0..*" Loan : manages
+
+    LibraryManager --> BookOperations : depends on
+    LibraryManager --> MemberOperations : depends on
+    LibraryManager --> LoanOperations : depends on
+    LibraryManager --> FineOperations : depends on
+    LibraryManager --> NotificationOperations : depends on
+    LibraryManager --> ReportOperations : depends on
+    LibraryManager --> DataOperations : depends on
+
+    BookService --> "0..*" Book : manages
+    MemberService --> "0..*" Member : manages
+
+    LoanService --> "0..*" Loan : manages
+    LoanService --> "0..*" Book : accesses
+    LoanService --> "0..*" Member : accesses
+    LoanService --> FineOperations : depends on
+    LoanService --> NotificationOperations : depends on
+
+    Member <|-- StudentMember : extends
+    Member <|-- StaffMember : extends
+
+    Loan "0..*" --> "1" Book : relates to
+    Loan "0..*" --> "1" Member : borrowed by
+
+    FineCalculator o-- "1..*" FinePolicy : has
+    FinePolicy <|.. StudentFinePolicy : implements
+    FinePolicy <|.. StaffFinePolicy : implements
+
+    NotificationService --> EmailOperations : depends on
+    NotificationService ..> Notification : creates
+    LibraryDataStore --> DatabaseOperations : depends on
+
+    ReportService --> "0..*" Book : reads
+    ReportService --> "0..*" Member : reads
+    ReportService --> "0..*" Loan : reads

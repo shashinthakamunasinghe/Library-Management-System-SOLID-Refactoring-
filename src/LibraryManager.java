@@ -1,4 +1,3 @@
-import java.util.ArrayList;
 import java.util.List;
 
 public class LibraryManager {
@@ -7,44 +6,37 @@ public class LibraryManager {
     private List<Member> members;
     private List<Loan> loans;
 
-    private BookService bookService;
-    private MemberService memberService;
-    private LoanService loanService;
-    private FineCalculator fineCalculator;
-    private NotificationService notificationService;
-    private ReportService reportService;
-    private LibraryDataStore dataStore;
+    private BookOperations bookService;
+    private MemberOperations memberService;
+    private LoanOperations loanService;
+    private FineOperations fineCalculator;
+    private NotificationOperations notificationService;
+    private ReportOperations reportService;
+    private DataOperations dataStore;
 
-    public LibraryManager() {
+    public LibraryManager(
+            List<Book> books,
+            List<Member> members,
+            List<Loan> loans,
+            BookOperations bookService,
+            MemberOperations memberService,
+            LoanOperations loanService,
+            FineOperations fineCalculator,
+            NotificationOperations notificationService,
+            ReportOperations reportService,
+            DataOperations dataStore) {
 
-        books = new ArrayList<>();
-        members = new ArrayList<>();
-        loans = new ArrayList<>();
+        this.books = books;
+        this.members = members;
+        this.loans = loans;
 
-        bookService = new BookService(books);
-
-        memberService = new MemberService(members);
-
-        fineCalculator = new FineCalculator(
-                List.of(
-                        new StudentFinePolicy(),
-                        new StaffFinePolicy()));
-
-        notificationService = new NotificationService();
-
-        loanService = new LoanService(
-                loans,
-                books,
-                members,
-                fineCalculator,
-                notificationService);
-
-        reportService = new ReportService(
-                books,
-                members,
-                loans);
-
-        dataStore = new LibraryDataStore();
+        this.bookService = bookService;
+        this.memberService = memberService;
+        this.loanService = loanService;
+        this.fineCalculator = fineCalculator;
+        this.notificationService = notificationService;
+        this.reportService = reportService;
+        this.dataStore = dataStore;
     }
 
     public void addBook(Book book) {
@@ -75,8 +67,8 @@ public class LibraryManager {
         notificationService.sendEmail(to, message);
     }
 
-    public void sendSMS(String phoneNumber, String message) {
-        notificationService.sendSMS(phoneNumber, message);
+    public void sendSMS(String phone, String message) {
+        notificationService.sendSMS(phone, message);
     }
 
     public void generateReport() {
