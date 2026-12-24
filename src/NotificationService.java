@@ -1,9 +1,10 @@
-public class NotificationService implements NotificationOperations {
+public class NotificationService
+        implements NotificationOperations {
 
-    private EmailService emailService;
+    private EmailOperations emailService;
 
-    public NotificationService() {
-        this.emailService = new EmailService();
+    public NotificationService(EmailOperations emailService) {
+        this.emailService = emailService;
     }
 
     @Override
@@ -13,6 +14,7 @@ public class NotificationService implements NotificationOperations {
 
     @Override
     public void sendSMS(String phoneNumber, String message) {
+
         System.out.println("\nSending SMS...");
         System.out.println("To: " + phoneNumber);
         System.out.println("Message: " + message);

@@ -1,8 +1,54 @@
+import java.util.ArrayList;
+import java.util.List;
+
 public class Main {
 
         public static void main(String[] args) {
 
-                LibraryManager library = new LibraryManager();
+                // Shared Data Collections
+                List<Book> books = new ArrayList<>();
+                List<Member> members = new ArrayList<>();
+                List<Loan> loans = new ArrayList<>();
+
+                // Create Concrete Implementations
+                BookOperations bookService = new BookService(books);
+
+                MemberOperations memberService = new MemberService(members);
+
+                FineOperations fineCalculator = new FineCalculator(
+                                List.of(
+                                                new StudentFinePolicy(),
+                                                new StaffFinePolicy()));
+
+                EmailOperations emailService = new EmailService();
+
+                NotificationOperations notificationService = new NotificationService(emailService);
+
+                LoanOperations loanService = new LoanService(
+                                loans,
+                                books,
+                                members,
+                                fineCalculator,
+                                notificationService);
+
+                ReportOperations reportService = new ReportService(books, members, loans);
+
+                DatabaseOperations database = new MySQLDatabase();
+
+                DataOperations dataStore = new LibraryDataStore(database);
+
+                // Inject Dependencies into LibraryManager
+                LibraryManager library = new LibraryManager(
+                                books,
+                                members,
+                                loans,
+                                bookService,
+                                memberService,
+                                loanService,
+                                fineCalculator,
+                                notificationService,
+                                reportService,
+                                dataStore);
 
                 // Add Books
                 System.out.println("===== Add Books =====");
@@ -45,6 +91,7 @@ public class Main {
                 System.out.println("\n===== Calculate Fine =====");
 
                 double studentFine = library.calculateFine("Student", 3);
+
                 double staffFine = library.calculateFine("Staff", 3);
 
                 System.out.println("Student Fine: Rs. " + studentFine);
@@ -54,7 +101,9 @@ public class Main {
                 System.out.println("\n===== Return Book =====");
 
                 if (!library.getLoans().isEmpty()) {
+
                         String loanId = library.getLoans().get(0).getId();
+
                         library.returnBook(loanId);
                 }
 
